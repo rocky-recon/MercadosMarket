@@ -34,6 +34,16 @@ export function filterProducts(products, { category = "all", q = "", sort = "fea
   return [...matches].sort(sorters[sort] ?? sorters.featured);
 }
 
+/**
+ * Only the products whose category exists, like an INNER JOIN of products to categories.
+ * A product pointing at a missing category (an "orphan") would otherwise crash the pages
+ * that look its category up. When the catalog moves to Postgres, a foreign key stops
+ * orphans from being saved at all; this keeps the bundled catalog just as safe.
+ */
+export function withKnownCategory(products, categoryIds) {
+  return products.filter((p) => categoryIds.has(p.category));
+}
+
 export function productBySlug(products, slug) {
   return products.find((p) => p.slug === slug) ?? null;
 }

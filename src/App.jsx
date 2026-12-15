@@ -6,13 +6,15 @@ import NotFound from "./pages/NotFound.jsx";
 import Product from "./pages/Product.jsx";
 import Shop from "./pages/Shop.jsx";
 import { CATALOG } from "./data/catalog.js";
-import { productBySlug } from "./lib/catalog.js";
+import { productBySlug, withKnownCategory } from "./lib/catalog.js";
 import { useRoute } from "./hooks/useRoute.js";
 import { useSettings } from "./hooks/useSettings.js";
 
-const { categories, products } = CATALOG;
+const { categories } = CATALOG;
 const categoryById = new Map(categories.map((c) => [c.id, c]));
 const categoryIds = new Set(categoryById.keys());
+// Every page looks up each product's category, so drop any product whose category is missing.
+const products = withKnownCategory(CATALOG.products, categoryIds);
 
 export default function App() {
   const route = useRoute(categoryIds);

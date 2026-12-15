@@ -6,6 +6,7 @@ No real products, orders or payments. Every product, price and stock count is ma
 ## Status
 
 - [x] Storefront: home page, shop by aisle, search, sort, product pages, 404 page
+- [x] Unit and data tests, run in CI before every deploy
 - [ ] API and database (Node/Express + PostgreSQL)
 - [ ] Cart and checkout screens
 - [ ] Checkout with Stripe in **test mode** (no real cards)
@@ -22,6 +23,11 @@ No real products, orders or payments. Every product, price and stock count is ma
   to the API.
 - **Mock data shaped like the future API** ([`src/data/catalog.js`](src/data/catalog.js)), so the
   backend can replace it with a fetch without touching the pages.
+
+- **Tests** ([`tests/`](tests/)): `npm test` covers the router (including hostile links), money,
+  catalog logic, and data checks on the catalog that mirror the database constraints to come:
+  unique ids and slugs, no orphaned products, whole non-negative prices and stock.
+  Products whose category is missing are dropped before any page sees them, like an inner join.
 
 ## Security and privacy
 
@@ -46,4 +52,5 @@ Requires Node 20 or newer.
 ```bash
 npm install
 npm run dev
+npm test
 ```
