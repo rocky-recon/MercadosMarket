@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import ProductCard from "../components/ProductCard.jsx";
 import { Icon } from "../components/Icons.jsx";
 import { filterProducts } from "../lib/catalog.js";
@@ -20,6 +20,16 @@ export default function Shop({ route, categories, products, categoryById }) {
 
   const results = useMemo(() => filterProducts(products, { category, q, sort }), [products, category, q, sort]);
   const heading = category === "all" ? "All products" : categoryById.get(category).name;
+
+  const term = q.trim();
+  const summary = `${results.length} ${results.length === 1 ? "product" : "products"}${term ? ` matching “${term}”` : ""}`;
+
+  // Screen readers hear the count once typing pauses, not on every keystroke.
+  const [announced, setAnnounced] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnounced(summary), 600);
+    return () => clearTimeout(timer);
+  }, [summary]);
 
   // Typing and sorting update the address bar without adding a history entry per keystroke.
   const syncUrl = (next) => window.history.replaceState(null, "", shopHash({ category, q, sort, ...next }));
@@ -86,14 +96,11 @@ export default function Shop({ route, categories, products, categoryById }) {
             </div>
           </form>
 
-          <p className="result-count" role="status">
-            {results.length} {results.length === 1 ? "product" : "products"}
-            {q.trim() && (
-              <>
-                {" "}
-                matching “{q.trim()}”
-              </>
-            )}
+          <p className="result-count" aria-hidden="true">
+            {summary}
+          </p>
+          <p className="sr-only" role="status">
+            {announced}
           </p>
 
           {results.length ? (

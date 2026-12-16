@@ -39,7 +39,7 @@ export default function App() {
     }
     window.scrollTo(0, 0);
     document.getElementById("page-title")?.focus();
-  }, [route.key, page, product]);
+  }, [route.visit, page, product]);
 
   const shared = { categories, products, categoryById };
 
@@ -56,7 +56,7 @@ export default function App() {
       <Header route={route} settings={settings} onSetting={updateSetting} />
       <main id="main" tabIndex={-1} className="wrap main">
         {page === "home" && <Home {...shared} />}
-        {page === "shop" && <Shop key={route.key} route={route} {...shared} />}
+        {page === "shop" && <Shop key={route.visit} route={route} {...shared} />}
         {page === "product" && <Product product={product} {...shared} />}
         {page === "notfound" && <NotFound />}
       </main>
